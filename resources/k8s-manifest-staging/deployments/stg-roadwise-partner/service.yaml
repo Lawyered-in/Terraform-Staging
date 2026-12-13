@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: stg-roadwise-partner
+  namespace: stg
+  labels:
+    app: stg-roadwise-partner
+    environment: stg
+spec:
+  type: ClusterIP
+  selector:
+    app: stg-roadwise-partner
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80

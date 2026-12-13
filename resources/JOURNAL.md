@@ -233,5 +233,16 @@ resources/
 - **Outcome**: Deployment and infrastructure files created. `terraform apply`, AWS Secrets Manager secret population (`staging/lots247-chatbot`), `k8s-manifest` push, ESO/Ingress apply, and DNS record setup are pending.
 
 ---
+
+## 🗓️ December 12, 2026
+
+### **Task: roadwise-partner (Lawyered-in/roadwise-website) Deployment Files**
+- **Action**:
+  - Added `roadwise-partner` ECR repository and CodePipeline (`staging` branch, `node:22-bookworm-slim` prefetch, `VITE_ROADWISE_API_BASE_URL=https://staging-be.lawyered.in/api/v1` build arg, Semgrep + Syft + Grype security gate, gated GitOps deploy) to `resources/templates/terraform.tfvars`, and added `"roadwise-partner"` to `local.stg_apps` in `resources/templates/main.tf` to provision `staging/roadwise-partner` in AWS Secrets Manager.
+  - Created Deployment, ClusterIP Service, and HPA manifests in `resources/k8s-manifest-staging/deployments/stg-roadwise-partner/` for the Vite/React 19 static SPA served by Wolfi Nginx on port 80 (`/` health probes, `roadwise-partner-secret` envFrom).
+  - Created Argo CD Application `stg-roadwise-partner.yaml`, ExternalSecret `roadwise-partner-secret` in `eso-files/external-secrets.yaml`, and ALB Ingress `stg-roadwise-partner-ingress.yaml` for `staging-roadwise.lawyered.in` (group order `25`, `*.lawyered.in` ACM certificate).
+- **Outcome**: `terraform apply` succeeded (`15 added, 0 changed, 0 destroyed`): created ECR `roadwise-partner`, CodePipeline `roadwise-partner-pipeline` (Build, SecurityScan, Deploy), Secrets Manager secret `staging/roadwise-partner`, and Argo CD Application `stg-roadwise-partner`. `k8s-manifest` push, ESO/Ingress apply, and DNS record setup are still pending.
+
+---
 *Next entries will be appended automatically as we work.*
 

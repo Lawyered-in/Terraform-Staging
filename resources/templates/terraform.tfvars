@@ -389,6 +389,21 @@ ecr_repositories = {
       Project     = "prosper-wealth"
     }
   }
+  # ------------------------------------------------------------------
+  # roadwise-partner
+  # ECR Repository for the Roadwise Partner frontend SPA (Vite/React,
+  # served by Nginx on Wolfi). Source: Lawyered-in/roadwise-website.
+  # ------------------------------------------------------------------
+  roadwise-partner = {
+    name                 = "roadwise-partner"
+    image_tag_mutability = "MUTABLE"
+    scan_on_push         = true
+    tags = {
+      Environment = "stage"
+      Owner       = "infra-team"
+      Project     = "lawyered"
+    }
+  }
 }
 # -------------------------------------------------------------------
 # Aurora Cluster Configurations
@@ -1346,6 +1361,38 @@ codepipelines = {
     tags = {
       Environment = "stage"
       Project     = "prosper-wealth"
+      Service     = "pipeline"
+    }
+  }
+
+  # ------------------------------------------------------------------
+  # roadwise-partner Pipeline
+  # Manages CI/CD for roadwise-partner (Vite React 19 SPA served by Nginx on Wolfi).
+  # Source  : Lawyered-in/roadwise-website (staging branch)
+  # Build   : multi-stage Docker build (public.ecr.aws/docker/library/node:22-bookworm-slim
+  #           -> cgr.dev/chainguard/wolfi-base:latest + nginx-mainline).
+  # Args    : VITE_ROADWISE_API_BASE_URL is baked into the static bundle at build time.
+  # Scan    : Semgrep + Syft + Grype (shared devsecops role)
+  # Deploy  : patches deployments/stg-roadwise-partner/deployment.yaml
+  #           in k8s-manifest repo -> ArgoCD auto-syncs to EKS cluster.
+  # ------------------------------------------------------------------
+  roadwise-partner = {
+    repository_id        = "Lawyered-in/roadwise-website"
+    branch_name          = "staging"
+    ecr_key              = "roadwise-partner"
+    prefetch_images      = ["node:22-bookworm-slim"]
+    manifest_file_path   = "deployments/stg-roadwise-partner"
+    build_image          = "aws/codebuild/amazonlinux2-x86_64-standard:5.0"
+    build_namespace      = "StagingBuildNamespace"
+    exported_variables   = ["IMAGE_TAG", "REPOS_URL"]
+    enable_security_scan = true
+    enable_gated_deploy  = true
+    build_args = {
+      VITE_ROADWISE_API_BASE_URL = "https://staging-be.lawyered.in/api/v1"
+    }
+    tags = {
+      Environment = "stage"
+      Project     = "lawyered"
       Service     = "pipeline"
     }
   }

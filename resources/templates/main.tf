@@ -390,6 +390,7 @@ locals {
     "prosper-be-pdf-worker",
     "prosper-fe",
     "qr-api",
+    "roadwise-partner",
     "subscriber-fe"
   ]
 }
