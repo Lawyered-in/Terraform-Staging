@@ -404,6 +404,22 @@ ecr_repositories = {
       Project     = "lawyered"
     }
   }
+  # ------------------------------------------------------------------
+  # roadsmart-react
+  # ECR Repository for the Roadsmart React SPA (Vite/React 19 with SSR
+  # prerendering, served by Nginx 1.30.9-alpine-slim).
+  # Source: Lawyered-in/roadsmart-react.
+  # ------------------------------------------------------------------
+  roadsmart-react = {
+    name                 = "roadsmart-react"
+    image_tag_mutability = "MUTABLE"
+    scan_on_push         = true
+    tags = {
+      Environment = "stage"
+      Owner       = "infra-team"
+      Project     = "lawyered"
+    }
+  }
 }
 # -------------------------------------------------------------------
 # Aurora Cluster Configurations
@@ -1389,6 +1405,59 @@ codepipelines = {
     enable_gated_deploy  = true
     build_args = {
       VITE_ROADWISE_API_BASE_URL = "https://staging-be.lawyered.in/api/v1"
+    }
+    tags = {
+      Environment = "stage"
+      Project     = "lawyered"
+      Service     = "pipeline"
+    }
+  }
+
+  # ------------------------------------------------------------------
+  # roadsmart-react Pipeline
+  # Manages CI/CD for roadsmart-react (Vite React 19 SPA + SSR prerendering
+  # served by Nginx 1.30.9-alpine-slim).
+  # Source  : Lawyered-in/roadsmart-react (staging branch)
+  # Build   : multi-stage Docker build (public.ecr.aws/docker/library/node:22-alpine
+  #           -> public.ecr.aws/docker/library/nginx:1.30.9-alpine-slim).
+  #           Both base images already reference ECR Public directly.
+  # Args    : All 18 VITE_* args are baked at build time; VITE_API_BASE_URL
+  #           must be reachable during `npm run prerender` in Stage 2.
+  # Scan    : Semgrep + Syft + Grype (shared devsecops role)
+  # Deploy  : patches deployments/stg-roadsmart-react/deployment.yaml
+  #           in k8s-manifest repo -> ArgoCD auto-syncs to EKS cluster.
+  # ------------------------------------------------------------------
+  roadsmart-react = {
+    repository_id        = "Lawyered-in/roadsmart-react"
+    branch_name          = "staging"
+    ecr_key              = "roadsmart-react"
+    prefetch_images      = []
+    manifest_file_path   = "deployments/stg-roadsmart-react"
+    build_image          = "aws/codebuild/amazonlinux-x86_64-standard:5.0"
+    build_compute_type   = "BUILD_GENERAL1_MEDIUM" # tsc + Vite client/SSR build + prerender
+    build_namespace      = "StagingBuildNamespace"
+    exported_variables   = ["IMAGE_TAG", "REPOS_URL"]
+    enable_security_scan = true
+    enable_gated_deploy  = true
+    build_args = {
+      VITE_API_BASE_URL            = "https://staging-be.lawyered.in/api/v1"
+      VITE_RAZORPAY_KEY            = "rzp_test_StsoJuLzSQ0KRb"
+      VITE_CDN_BASE_URL            = "https://pub-ac446d6e98cd462ba35be4f49108d1b8.r2.dev/challanpay-website-assets"
+      VITE_GTM_CONTAINER_ID        = "GTM-PNZZHFT6"
+      VITE_MOENGAGE_APP_ID         = "QXZHRWGDAYS9LWCRKWXTV52D"
+      VITE_MOENGAGE_CLUSTER        = "DC_3"
+      VITE_DATADOG_APPLICATION_ID  = "47b1cb89-6fb9-49d2-8418-74f278cee79c"
+      VITE_DATADOG_CLIENT_TOKEN    = "puba2d4a609a74d1a803adca77ced5dd3d3"
+      VITE_DATADOG_SITE            = "us5.datadoghq.com"
+      VITE_DATADOG_ENV             = "staging"
+      VITE_GA4_MEASUREMENT_ID      = "G-2YKF6J30Z1"
+      VITE_GA4_RSP_MEASUREMENT_ID  = "G-D6G4GWDGL9"
+      VITE_META_PIXEL_ID           = "1131279109198514"
+      VITE_CLARITY_PROJECT_ID      = "unaw091dft"
+      VITE_SUPPORT_CHAT_SCRIPT_URL = "https://staging-chatbot.lawyered.in/widget.js"
+      VITE_SUPPORT_CHAT_URL        = "https://staging-chatbot.lawyered.in"
+      VITE_SUPPORT_CHAT_ENABLED    = "true"
+      VITE_ASHNA_BOT_URL           = "https://staging.challanpay.in/ashna-bot"
     }
     tags = {
       Environment = "stage"

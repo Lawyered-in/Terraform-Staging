@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stg-roadsmart-react
+  namespace: stg
+  labels:
+    app: stg-roadsmart-react
+    environment: stg
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: stg-roadsmart-react
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: stg-roadsmart-react
+        environment: stg
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: stg-roadsmart-react
+          image: 344367180480.dkr.ecr.ap-south-1.amazonaws.com/roadsmart-react:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+              name: http
+          # Static prerendered Vite/React SPA served by nginx:1.30.9-alpine-slim on port 80.
+          # VITE_* vars are baked at build time (CodePipeline build_args);
+          # roadsmart-react-secret is synced from AWS Secrets Manager (staging/roadsmart-react).
+          envFrom:
+            - secretRef:
+                name: roadsmart-react-secret
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3

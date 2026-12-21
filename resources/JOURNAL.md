@@ -244,5 +244,16 @@ resources/
 - **Outcome**: `terraform apply` succeeded (`15 added, 0 changed, 0 destroyed`): created ECR `roadwise-partner`, CodePipeline `roadwise-partner-pipeline` (Build, SecurityScan, Deploy), Secrets Manager secret `staging/roadwise-partner`, and Argo CD Application `stg-roadwise-partner`. `k8s-manifest` push, ESO/Ingress apply, and DNS record setup are still pending.
 
 ---
+
+## 🗓️ December 21, 2026
+
+### **Task: roadsmart-react (Lawyered-in/roadsmart-react) Deployment Files**
+- **Action**:
+  - Added `roadsmart-react` ECR repository and CodePipeline (`staging` branch, `BUILD_GENERAL1_MEDIUM`, all 18 `VITE_*` build args including `VITE_API_BASE_URL=https://staging-be.lawyered.in/api/v1` for Stage 2 SSR prerendering, Semgrep + Syft + Grype security gate, gated GitOps deploy) to `resources/templates/terraform.tfvars`, and added `"roadsmart-react"` to `local.stg_apps` in `resources/templates/main.tf` to provision `staging/roadsmart-react` in AWS Secrets Manager.
+  - Created Deployment, ClusterIP Service, and HPA manifests in `resources/k8s-manifest-staging/deployments/stg-roadsmart-react/` for the prerendered Vite/React 19 SPA served by `nginx:1.30.9-alpine-slim` on port 80 (`/healthz` probes, `roadsmart-react-secret` envFrom).
+  - Created Argo CD Application `stg-roadsmart-react.yaml`, ExternalSecret `roadsmart-react-secret` in `eso-files/external-secrets.yaml`, and ALB Ingress `stg-roadsmart-ingress.yaml` for `staging.roadsmart.app` (group order `90`, placeholder ACM certificate ARN for `roadsmart.app`).
+- **Outcome**: Targeted `terraform apply` succeeded (`15 added, 0 changed, 0 destroyed`): created ECR `roadsmart-react`, CodePipeline `roadsmart-react-pipeline` (Build, SecurityScan, Deploy), Secrets Manager secret `staging/roadsmart-react` (`arn:aws:secretsmanager:ap-south-1:344367180480:secret:staging/roadsmart-react-DL0lyl`), and Argo CD Application `stg-roadsmart-react`. ACM certificate ARN replacement for `roadsmart.app` in `stg-roadsmart-ingress.yaml`, `k8s-manifest` push, ESO/Ingress apply, and DNS record setup are pending.
+
+---
 *Next entries will be appended automatically as we work.*
 
