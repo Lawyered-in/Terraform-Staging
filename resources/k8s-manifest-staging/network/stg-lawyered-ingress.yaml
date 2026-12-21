@@ -228,14 +228,3 @@ spec:
               port:
                 number: 80
 
-# Staging-roadwise.lawyered.in
-  - host: staging-roadwise.lawyered.in
-    http:
-      paths:
-         - path: /
-           pathType: Prefix
-           backend:
-            service:
-               name: stg-roadwise-partner
-               port:
-                 number: 80
