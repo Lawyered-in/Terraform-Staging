@@ -255,5 +255,17 @@ resources/
 - **Outcome**: Targeted `terraform apply` succeeded (`15 added, 0 changed, 0 destroyed`): created ECR `roadsmart-react`, CodePipeline `roadsmart-react-pipeline` (Build, SecurityScan, Deploy), Secrets Manager secret `staging/roadsmart-react` (`arn:aws:secretsmanager:ap-south-1:344367180480:secret:staging/roadsmart-react-DL0lyl`), and Argo CD Application `stg-roadsmart-react`. ACM certificate ARN replacement for `roadsmart.app` in `stg-roadsmart-ingress.yaml`, `k8s-manifest` push, ESO/Ingress apply, and DNS record setup are pending.
 
 ---
+
+## 🗓️ December 22, 2026
+
+### **Task: policy-users-fe (Lawyered-in/policy-users-fe) Deployment Files**
+- **Action**:
+  - Added `policy-users-fe` ECR repository and CodePipeline (`staging` branch, `node:22-alpine` + `nginx:1.27-alpine` prefetch, `VITE_API_URL=https://staging-be.lawyered.in/api/v1` and `VITE_RAZORPAY_KEY_ID=rzp_test_StsoJuLzSQ0KRb` build args, Semgrep + Syft + Grype security gate, gated GitOps deploy) to `resources/templates/terraform.tfvars`, and added `"policy-users-fe"` to `local.stg_apps` in `resources/templates/main.tf` with seed file `resources/templates/secrets/policy-users-fe.json` (gitignored).
+  - Created Deployment, ClusterIP Service, and HPA manifests in `resources/k8s-manifest-staging/deployments/stg-policy-users-fe/` for the Vite 7 / React 19 SPA served by `nginx:1.27-alpine` on port 80 (`/health` probes, `policy-users-fe-secret` envFrom).
+  - Created Argo CD Application `stg-policy-users-fe.yaml`, ExternalSecret `policy-users-fe-secret` in `eso-files/external-secrets.yaml`, and ALB Ingress `stg-policy-users-fe-ingress.yaml` for `staging-policy-users.lawyered.in` (group order `26`, `*.lawyered.in` ACM certificate, `/health` ALB healthcheck).
+  - Synced `codepipelines.prosper-fe` in `resources/templates/terraform.tfvars` with live AWS `prosper-fe-pipeline-build` settings (`build_image = "aws/codebuild/amazonlinux-x86_64-standard:5.0"`, `build_compute_type = "BUILD_GENERAL1_MEDIUM"`).
+- **Outcome**: `terraform apply` succeeded (`15 added, 1 changed, 0 destroyed`): created ECR `policy-users-fe`, CodePipeline `policy-users-fe-pipeline` (Build, SecurityScan, Deploy), Secrets Manager secret `staging/policy-users-fe` (`arn:aws:secretsmanager:ap-south-1:344367180480:secret:staging/policy-users-fe-nGDx7C`), and Argo CD Application `stg-policy-users-fe`, and aligned `prosper-fe-pipeline-deploy`. `k8s-manifest` push, ESO/Ingress apply, and DNS record setup are pending.
+
+---
 *Next entries will be appended automatically as we work.*
 

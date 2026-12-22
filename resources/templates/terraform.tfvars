@@ -420,6 +420,22 @@ ecr_repositories = {
       Project     = "lawyered"
     }
   }
+  # ------------------------------------------------------------------
+  # policy-users-fe
+  # ECR Repository for the Policy Users Frontend SPA (Vite 7 / React 19,
+  # served by Nginx 1.27-alpine on port 80).
+  # Source: Lawyered-in/policy-users-fe.
+  # ------------------------------------------------------------------
+  policy-users-fe = {
+    name                 = "policy-users-fe"
+    image_tag_mutability = "MUTABLE"
+    scan_on_push         = true
+    tags = {
+      Environment = "stage"
+      Owner       = "infra-team"
+      Project     = "lawyered"
+    }
+  }
 }
 # -------------------------------------------------------------------
 # Aurora Cluster Configurations
@@ -855,7 +871,8 @@ codepipelines = {
     ecr_key              = "prosper-fe"
     prefetch_images      = ["node:20-alpine"]
     manifest_file_path   = "deployments/stg-prosper-fe"
-    build_image          = "aws/codebuild/amazonlinux2-x86_64-standard:5.0"
+    build_image          = "aws/codebuild/amazonlinux-x86_64-standard:5.0"
+    build_compute_type   = "BUILD_GENERAL1_MEDIUM"
     build_namespace      = "StagingBuildNamespace"
     exported_variables   = ["IMAGE_TAG", "REPOS_URL"]
     enable_security_scan = true
@@ -1458,6 +1475,39 @@ codepipelines = {
       VITE_SUPPORT_CHAT_URL        = "https://staging-chatbot.lawyered.in"
       VITE_SUPPORT_CHAT_ENABLED    = "true"
       VITE_ASHNA_BOT_URL           = "https://staging.challanpay.in/ashna-bot"
+    }
+    tags = {
+      Environment = "stage"
+      Project     = "lawyered"
+      Service     = "pipeline"
+    }
+  }
+
+  # ------------------------------------------------------------------
+  # policy-users-fe Pipeline
+  # Manages CI/CD for policy-users-fe (Vite 7 + React 19 SPA served by
+  # Nginx 1.27-alpine on port 80 with /health endpoint).
+  # Source  : Lawyered-in/policy-users-fe (staging branch)
+  # Build   : multi-stage Docker build (node:22-alpine -> nginx:1.27-alpine)
+  # Args    : VITE_API_URL and VITE_RAZORPAY_KEY_ID are baked at build time.
+  # Scan    : Semgrep + Syft + Grype (shared devsecops role)
+  # Deploy  : patches deployments/stg-policy-users-fe/deployment.yaml
+  #           in k8s-manifest repo -> ArgoCD auto-syncs to EKS cluster.
+  # ------------------------------------------------------------------
+  policy-users-fe = {
+    repository_id        = "Lawyered-in/policy-users-fe"
+    branch_name          = "staging"
+    ecr_key              = "policy-users-fe"
+    prefetch_images      = ["node:22-alpine", "nginx:1.27-alpine"]
+    manifest_file_path   = "deployments/stg-policy-users-fe"
+    build_image          = "aws/codebuild/amazonlinux2-x86_64-standard:5.0"
+    build_namespace      = "StagingBuildNamespace"
+    exported_variables   = ["IMAGE_TAG", "REPOS_URL"]
+    enable_security_scan = true
+    enable_gated_deploy  = true
+    build_args = {
+      VITE_API_URL         = "https://staging-be.lawyered.in/api/v1"
+      VITE_RAZORPAY_KEY_ID = "rzp_test_StsoJuLzSQ0KRb"
     }
     tags = {
       Environment = "stage"

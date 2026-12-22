@@ -387,6 +387,7 @@ locals {
     "lots247-in",
     "lots247-website",
     "partners-portal-fe",
+    "policy-users-fe",
     "prosper-be-pdf-worker",
     "prosper-fe",
     "qr-api",

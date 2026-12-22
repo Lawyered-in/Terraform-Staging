@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stg-policy-users-fe
+  namespace: stg
+  labels:
+    app: stg-policy-users-fe
+    environment: stg
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: stg-policy-users-fe
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: stg-policy-users-fe
+        environment: stg
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: stg-policy-users-fe
+          image: 344367180480.dkr.ecr.ap-south-1.amazonaws.com/policy-users-fe:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+              name: http
+          # Static Vite 7 / React 19 SPA served by nginx:1.27-alpine on port 80.
+          # VITE_API_URL and VITE_RAZORPAY_KEY_ID are baked at build time (CodePipeline build_args);
+          # policy-users-fe-secret is synced from AWS Secrets Manager (staging/policy-users-fe).
+          envFrom:
+            - secretRef:
+                name: policy-users-fe-secret
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
